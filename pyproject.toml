@@ -1,0 +1,24 @@
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"]
+
+ignore = [
+    "E501",
+    "E741",
+    "B008",
+    "LOG015",
+    "UP046",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tgbot"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+follow_imports = "silent"
+check_untyped_defs = true
+warn_unused_ignores = true
