@@ -30,5 +30,6 @@ env/
 
 tests/
 tgbot/tests/
+agent/
 
 README.md

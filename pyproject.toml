@@ -14,7 +14,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["app", "tgbot"]
+known-first-party = ["app", "tgbot", "agent"]
 
 [tool.mypy]
 python_version = "3.12"

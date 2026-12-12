@@ -14,6 +14,7 @@ pip-delete-this-directory.txt
 .coverage
 htmlcov/
 *.log
+*.err
 
 .env
 .env.*
@@ -31,5 +32,6 @@ htmlcov/
 Thumbs.db
 
 *secret*
+id_rsa*
 *.save*
 *.save.*
