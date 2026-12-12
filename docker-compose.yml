@@ -1,0 +1,9 @@
+services:
+  hub:
+    build: .
+    container_name: pc-remote-hub
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:20000:20000"
