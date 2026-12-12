@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 
 from fastapi import HTTPException, WebSocket, status
+from starlette.websockets import WebSocketState
 
 from app.schemas.agent import AgentAction
 
@@ -15,7 +16,10 @@ class ConnectionManager:
 
     @property
     def is_connected(self) -> bool:
-        return self.active_agent is not None
+        return (
+            self.active_agent is not None
+            and self.active_agent.client_state == WebSocketState.CONNECTED
+        )
 
     async def connect(self, websocket: WebSocket) -> None:
         await websocket.accept()

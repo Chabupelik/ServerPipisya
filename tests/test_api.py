@@ -4,11 +4,11 @@ import asyncio
 import unittest
 from types import SimpleNamespace
 from typing import Any, cast
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, PropertyMock, patch
 
 from fastapi import HTTPException, Request, WebSocket
 from fastapi.testclient import TestClient
-from starlette.websockets import WebSocketDisconnect
+from starlette.websockets import WebSocketDisconnect, WebSocketState
 
 from app.api.dependencies import require_internal_network
 from app.core.config import Settings
@@ -30,6 +30,7 @@ class ApiAndWebsocketTests(unittest.IsolatedAsyncioTestCase):
         fake_ws = MagicMock(spec=WebSocket)
         fake_ws.accept = AsyncMock()
         fake_ws.send_json = AsyncMock()
+        fake_ws.client_state = WebSocketState.CONNECTED
 
         await conn_mgr.connect(fake_ws)
         self.assertTrue(conn_mgr.is_connected)
@@ -160,11 +161,29 @@ class ApiAndWebsocketTests(unittest.IsolatedAsyncioTestCase):
             r_health = client.get("/health")
             self.assertEqual(r_health.status_code, 200)
 
-            r_ready = client.get("/ready")
-            self.assertEqual(r_ready.status_code, 200)
+            r_ready_offline = client.get("/ready")
+            self.assertEqual(r_ready_offline.status_code, 503)
             self.assertEqual(
-                r_ready.json(), {"status": "ok", "data": {"agent_connected": False}}
+                r_ready_offline.json(),
+                {
+                    "status": "error",
+                    "message": "Агент serverpipisya не подключён",
+                    "details": None,
+                },
             )
+
+            with patch.object(
+                ConnectionManager,
+                "is_connected",
+                new_callable=PropertyMock,
+                return_value=True,
+            ):
+                r_ready_online = client.get("/ready")
+                self.assertEqual(r_ready_online.status_code, 200)
+                self.assertEqual(
+                    r_ready_online.json(),
+                    {"status": "ok", "data": {"api": "ok", "agent": "connected"}},
+                )
 
             r_ext_health = client.get("/health", headers={"X-Forwarded-For": "8.8.8.8"})
             self.assertEqual(r_ext_health.status_code, 404)
@@ -175,6 +194,7 @@ class ApiAndWebsocketTests(unittest.IsolatedAsyncioTestCase):
         log_output = "\n".join(logs.output)
         self.assertNotIn('"GET /health" 200', log_output)
         self.assertNotIn('"GET /ready" 200', log_output)
+        self.assertIn('"GET /ready" 503', log_output)
         self.assertIn('"GET /health" 404', log_output)
         self.assertIn('"GET /ready" 404', log_output)
 

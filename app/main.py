@@ -156,15 +156,22 @@ async def health_check() -> ResponseOK[dict[str, str]]:
 
 @app.get(
     "/ready",
-    response_model=ResponseOK[dict[str, bool]],
+    response_model=ResponseOK[dict[str, str]],
     summary="Readiness check",
     dependencies=[Depends(require_internal_network)],
     include_in_schema=False,
 )
 async def ready_check(
     connection_manager: ConnectionMgr,
-) -> ResponseOK[dict[str, bool]]:
-    return ResponseOK(data={"agent_connected": connection_manager.is_connected})
+) -> ResponseOK[dict[str, str]] | JSONResponse:
+    if not connection_manager.is_connected:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=ResponseError(
+                message="Агент serverpipisya не подключён"
+            ).model_dump(),
+        )
+    return ResponseOK(data={"api": "ok", "agent": "connected"})
 
 
 app.include_router(commands.router, prefix="/api")
