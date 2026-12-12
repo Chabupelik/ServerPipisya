@@ -82,6 +82,7 @@ jobs:
 
       - name: Validate compose and build images
         run: |
+          cp .env.example .env
           docker compose config -q
           docker build -f Dockerfile -t serverpipisya-backend:ci .
           docker build -f tgbot/Dockerfile -t serverpipisya-bot:ci .
@@ -102,8 +103,10 @@ jobs:
             set -e
             cd ~/ServerPipisya
             git fetch origin main
-            git reset --hard origin/main
-            docker compose up -d --build
+            rm -f Dockerfile docker-compose.yml requirements.txt hub_app.py
+            git checkout -f -B main origin/main
+            docker rm -f pc-remote-hub 2>/dev/null || true
+            docker compose up -d --build --remove-orphans
             docker image prune -f
 
   notify:
