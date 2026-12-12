@@ -1,9 +1,26 @@
 services:
-  hub:
-    build: .
-    container_name: pc-remote-hub
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: serverpipisya_backend
     restart: unless-stopped
-    env_file:
-      - .env
+    env_file: .env
+    environment:
+      TZ: Europe/Moscow
     ports:
       - "127.0.0.1:20000:20000"
+
+  bot:
+    build:
+      context: .
+      dockerfile: tgbot/Dockerfile
+    container_name: serverpipisya_bot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      BACKEND_URL: http://backend:20000
+      TZ: Europe/Moscow
+    depends_on:
+      backend:
+        condition: service_started
