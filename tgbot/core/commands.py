@@ -2,7 +2,7 @@ from __future__ import annotations
 
 KEYBOARD_LAYOUT: tuple[tuple[str, ...], ...] = (
     ("⚡ Вкл", "💤 Сон", "🛑 Выкл"),
-    ("🎬 Кино (1+2)", "🔄 Рестарт 3"),
+    ("🎬 Кино", "🔄 Рестарт 3"),
     ("🚀 Deskrift", "📊 Пинг", "📱 Сервер"),
 )
 
@@ -13,7 +13,7 @@ COMMAND_MAP: dict[str, str] = {
     "/sleep": "sleep",
     "🛑 Выкл": "shutdown",
     "/shutdown": "shutdown",
-    "🎬 Кино (1+2)": "movie",
+    "🎬 Кино": "movie",
     "/movie": "movie",
     "🔄 Рестарт 3": "restart3",
     "/restart3": "restart3",
