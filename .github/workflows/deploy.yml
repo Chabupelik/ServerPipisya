@@ -133,6 +133,7 @@ jobs:
             set -e
             cd ~/ServerPipisya
             git fetch origin main
+            git sparse-checkout set --no-cone "/*" "!/agent/"
             git reset --hard origin/main
             docker compose up -d --build --remove-orphans
             docker image prune -f
@@ -156,12 +157,17 @@ jobs:
                 set -euo pipefail
                 cd ~/ServerPipisya
                 git fetch origin main
+                git sparse-checkout set --no-cone "/agent/" "/.gitignore"
                 git reset --hard origin/main
-                [ -d .venv ] || python3 -m venv --system-site-packages .venv
-                .venv/bin/pip install -q -r agent/requirements.txt
-                rc-service serverpipisya restart
+                REQ_HASH=$(sha256sum agent/requirements.txt | cut -d" " -f1)
+                if [ ! -d .venv ] || [ "$(cat .venv/.req_hash 2>/dev/null || true)" != "$REQ_HASH" ]; then
+                  [ -d .venv ] || python3 -m venv --system-site-packages .venv
+                  .venv/bin/pip install --disable-pip-version-check -q -r agent/requirements.txt
+                  echo "$REQ_HASH" > .venv/.req_hash
+                fi
+                sudo -n /sbin/rc-service serverpipisya restart
                 sleep 2
-                rc-service serverpipisya status
+                sudo -n /sbin/rc-service serverpipisya status
               '
 
   notify:
