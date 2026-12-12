@@ -15,4 +15,5 @@ async def start_command(
     message: types.Message,
     remote_service: RemoteService,
 ) -> BotReply:
-    return remote_service.start_reply()
+    user_id = message.from_user.id if message.from_user else 0
+    return remote_service.start_reply(user_id)

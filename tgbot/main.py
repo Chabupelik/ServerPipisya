@@ -29,7 +29,7 @@ def create_container(
     return {
         "settings": cfg,
         "backend_api": backend_repo,
-        "remote_service": RemoteService(backend_repo),
+        "remote_service": RemoteService(backend_repo, cfg),
     }
 
 

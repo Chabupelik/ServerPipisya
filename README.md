@@ -37,7 +37,7 @@
 
 ### Слои компонентов
 * **Backend Hub (`app/`):** роутеры `app/api/v1/` (`commands.py`, `websocket.py`), зависимости и проверка секрета через `hmac.compare_digest` (`app/api/dependencies.py`), сервисный слой (`app/services/`), схемы Pydantic v2 (`app/schemas/`), настройки через `pydantic-settings` (`app/core/config.py`) и синхронизированный `ConnectionManager` (`app/websocket/manager.py`).
-* **Telegram Bot (`tgbot/`):** роутеры (`tgbot/routers/`), фильтры доступа по `ALLOWED_TG_USER_ID` и карты команд (`tgbot/filters/`), `ResponseMiddleware` поверх `BotReply` (`tgbot/middlewares/`), сервис (`tgbot/services/`), HTTP-репозиторий для общения с хабом (`tgbot/repositories/backend_api.py`) и схемы (`tgbot/schemas/`).
+* **Telegram Bot (`tgbot/`):** роутеры (`tgbot/routers/`), фильтры доступа по `ALLOWED_TG_USER_ID` (владелец) и `GUEST_TG_USER_IDS` (гости) (`tgbot/filters/`), `ResponseMiddleware` поверх `BotReply` (`tgbot/middlewares/`), сервис с уведомлениями владельца о действиях гостей (`tgbot/services/`), HTTP-репозиторий для общения с хабом (`tgbot/repositories/backend_api.py`) и схемы (`tgbot/schemas/`).
 * **Phone Agent (`agent/`):** WebSocket-раннер с маскированием токена в логах и автореконнектом (`agent/services/ws_runner.py`), диспетчер действий (`agent/services/action_service.py`), сборщик телеметрии батареи/аптайма/RAM (`agent/services/telemetry_service.py`), клиенты WoL и SSH (`agent/clients/`), Pydantic-схемы и настройки (`agent/schemas/`, `agent/core/`).
 
 ---
@@ -46,7 +46,7 @@
 
 ### Кнопки и команды Telegram-бота
 
-Доступ ограничен единственным `ALLOWED_TG_USER_ID`.
+Владелец (`ALLOWED_TG_USER_ID`) видит все кнопки и имеет полный доступ. Гости (`GUEST_TG_USER_IDS`, через запятую) видят и могут запускать только команды из `GUEST_ALLOWED_COMMANDS` (по умолчанию `wake,sleep,ping`); о каждом запуске команды гостем бот отправляет уведомление владельцу, а действия владельца никому не рассылаются.
 
 | Кнопка | Команда | Действие агента |
 |---|---|---|
@@ -115,6 +115,8 @@
    HUB_SECRET=put_random_secret_here
    TG_BOT_TOKEN=1234567890:example_bot_token
    ALLOWED_TG_USER_ID=123456789
+   GUEST_TG_USER_IDS=
+   GUEST_ALLOWED_COMMANDS=wake,sleep,ping
    BACKEND_URL=http://backend:20000
    SHOW_DOCS=False
    COMMAND_TIMEOUT_SECONDS=15.0
