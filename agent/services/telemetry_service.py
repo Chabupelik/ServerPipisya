@@ -39,7 +39,6 @@ class TelemetryService:
     def collect(self) -> PhoneTelemetry:
         cap = "н/д"
         status_raw = "н/д"
-        temp_val = "н/д"
 
         bat_path = self._resolve_battery_path()
         if bat_path is not None and bat_path.exists():
@@ -50,14 +49,6 @@ class TelemetryService:
             status_file = bat_path / "status"
             if status_file.exists():
                 status_raw = status_file.read_text(encoding="utf-8").strip()
-
-            temp_file = bat_path / "temp"
-            if temp_file.exists():
-                try:
-                    raw_temp = float(temp_file.read_text(encoding="utf-8").strip())
-                    temp_val = f"{raw_temp / 10:.1f}°C"
-                except ValueError:
-                    pass
 
         status_ru = _BATTERY_STATUS_LABELS.get(status_raw, status_raw)
 
@@ -85,7 +76,6 @@ class TelemetryService:
         return PhoneTelemetry(
             battery_capacity=cap,
             battery_status=status_ru,
-            temperature=temp_val,
             uptime=uptime_str,
             ram=ram_str,
         )
@@ -96,7 +86,6 @@ class TelemetryService:
             "📱 *Сервер (serverpipisya)*\n\n"
             f"🔋 Заряд: *{telemetry.battery_capacity}%*\n"
             f"🔌 Статус: {telemetry.battery_status}\n"
-            f"🌡 Температура: {telemetry.temperature}\n"
             f"⏱ Аптайм: {telemetry.uptime}\n"
             f"🧠 Память: {telemetry.ram}"
         )

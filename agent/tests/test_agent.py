@@ -134,7 +134,6 @@ class PhoneAgentTests(unittest.IsolatedAsyncioTestCase):
             bat_dir.mkdir(parents=True)
             (bat_dir / "capacity").write_text("87\n", encoding="utf-8")
             (bat_dir / "status").write_text("Charging\n", encoding="utf-8")
-            (bat_dir / "temp").write_text("315\n", encoding="utf-8")
 
             uptime_file = root / "uptime"
             uptime_file.write_text("7325.42 12000.00\n", encoding="utf-8")
@@ -154,7 +153,7 @@ class PhoneAgentTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("📱 *Сервер (serverpipisya)*", status_text)
             self.assertIn("🔋 Заряд: *87%*", status_text)
             self.assertIn("⚡ Заряжается", status_text)
-            self.assertIn("31.5°C", status_text)
+            self.assertNotIn("Температура", status_text)
             self.assertIn("2ч 2м", status_text)
             self.assertIn("1000 МБ / 2000 МБ", status_text)
 
