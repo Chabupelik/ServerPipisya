@@ -55,7 +55,7 @@
 | `⚡ Вкл` | `/wake` | Отправка Wake-on-LAN magic packet |
 | `💤 Сон` | `/sleep` | `schtasks /run /tn SleepPC` по SSH |
 | `🛑 Выкл` | `/shutdown` | `shutdown /s /t 1` по SSH |
-| `🎬 Кино` | `/movie` | `schtasks /run /tn MovieModeToggle` по SSH |
+| `🖥 Мониторы` | `/monitors` | Открыть inline-меню управления мониторами `1`–`3` (`SetMonitors` по SSH) |
 | `🔄 Рестарт 3` | `/restart3` | `schtasks /run /tn RestartDisplay3` по SSH |
 | `🚀 Deskrift` | `/deskrift` | `schtasks /run /tn RunDeskrift` по SSH |
 | `📊 Пинг` | `/ping` | ICMP-пинг (`ping -c 2 -W 1`) до ПК |

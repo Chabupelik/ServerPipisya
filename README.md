@@ -55,7 +55,7 @@ The owner (`ALLOWED_TG_USER_ID`) sees all buttons and has full access. Guests (`
 | `⚡ Вкл` | `/wake` | Send Wake-on-LAN magic packet |
 | `💤 Сон` | `/sleep` | Run `schtasks /run /tn SleepPC` over SSH |
 | `🛑 Выкл` | `/shutdown` | Run `shutdown /s /t 1` over SSH |
-| `🎬 Кино` | `/movie` | Run `schtasks /run /tn MovieModeToggle` over SSH |
+| `🖥 Мониторы` | `/monitors` | Open inline menu for monitors `1`–`3` (`SetMonitors` over SSH) |
 | `🔄 Рестарт 3` | `/restart3` | Run `schtasks /run /tn RestartDisplay3` over SSH |
 | `🚀 Deskrift` | `/deskrift` | Run `schtasks /run /tn RunDeskrift` over SSH |
 | `📊 Пинг` | `/ping` | ICMP ping (`ping -c 2 -W 1`) to the PC |
