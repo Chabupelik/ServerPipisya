@@ -2,9 +2,11 @@ from __future__ import annotations
 
 KEYBOARD_LAYOUT: tuple[tuple[str, ...], ...] = (
     ("⚡ Вкл", "💤 Сон", "🛑 Выкл"),
-    ("🎬 Кино", "🔄 Рестарт 3"),
+    ("🖥 Мониторы", "🔄 Рестарт 3"),
     ("🚀 Deskrift", "📊 Пинг", "📱 Сервер"),
 )
+
+MONITORS_TRIGGERS: frozenset[str] = frozenset({"🖥 Мониторы", "/monitors"})
 
 COMMAND_MAP: dict[str, str] = {
     "⚡ Вкл": "wake",
@@ -13,8 +15,6 @@ COMMAND_MAP: dict[str, str] = {
     "/sleep": "sleep",
     "🛑 Выкл": "shutdown",
     "/shutdown": "shutdown",
-    "🎬 Кино": "movie",
-    "/movie": "movie",
     "🔄 Рестарт 3": "restart3",
     "/restart3": "restart3",
     "🚀 Deskrift": "deskrift",
