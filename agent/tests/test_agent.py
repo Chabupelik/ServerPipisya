@@ -192,16 +192,31 @@ class PhoneAgentTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(await svc.execute("сон"), "ПК отправлен в спящий режим")
         self.assertEqual(await svc.execute("shutdown"), "Windows выключается")
-        self.assertEqual(await svc.execute("movie"), "Режим кино переключен!")
         self.assertEqual(await svc.execute("restart3"), "Экран 3 перезагружен!")
         self.assertEqual(await svc.execute("deskrift"), "Deskrift запущен!")
+
+        ssh_client.run = AsyncMock(return_value=SshCommandResult(ok=True, output="101"))
+        self.assertEqual(await svc.execute("monitors:status"), "101")
+
+        ssh_client.run = AsyncMock(return_value=SshCommandResult(ok=True, output="bad"))
+        self.assertEqual(await svc.execute("monitors:status"), "111")
+
+        ssh_client.run = AsyncMock(return_value=SshCommandResult(ok=True, output="OK"))
+        self.assertEqual(await svc.execute("monitors:1:0"), "Монитор 1 выключен")
+        self.assertEqual(await svc.execute("monitors:2:1"), "Монитор 2 включён")
+        self.assertEqual(await svc.execute("monitors:3:0"), "Монитор 3 выключен")
+        self.assertEqual(await svc.execute("monitors:all:1"), "Все мониторы включены")
+        self.assertEqual(await svc.execute("monitors:all:0"), "Все мониторы выключены")
+        self.assertIn("Неизвестная команда", await svc.execute("monitors:4:0"))
+        self.assertIn("Неизвестная команда", await svc.execute("monitors:1:0&whoami"))
 
         ssh_client.run = AsyncMock(
             return_value=SshCommandResult(ok=False, output="boom")
         )
         self.assertEqual(await svc.execute("shutdown"), "Ошибка выключения: boom")
         self.assertEqual(await svc.execute("deskrift"), "Ошибка запуска: boom")
-        self.assertEqual(await svc.execute("movie"), "Ошибка: boom")
+        self.assertEqual(await svc.execute("monitors:status"), "Ошибка: boom")
+        self.assertEqual(await svc.execute("monitors:1:0"), "Ошибка: boom")
 
         self.assertEqual(
             await svc.execute("ping"),
