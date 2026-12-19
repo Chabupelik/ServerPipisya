@@ -2,6 +2,14 @@ from __future__ import annotations
 
 from agent.schemas.telemetry import PhoneTelemetry
 
+DEFAULT_ERROR_PREFIX = "Ошибка"
+SLEEP_SUCCESS_TEXT = "ПК отправлен в спящий режим"
+SHUTDOWN_SUCCESS_TEXT = "Windows выключается"
+SHUTDOWN_ERROR_PREFIX = "Ошибка выключения"
+RESTART3_SUCCESS_TEXT = "Экран 3 перезагружен!"
+DESKRIFT_SUCCESS_TEXT = "Deskrift запущен!"
+DESKRIFT_ERROR_PREFIX = "Ошибка запуска"
+
 WOL_SENT_TEXT = "Магический пакет отправлен!"
 ALL_MONITORS_ON_TEXT = "Все мониторы включены"
 ALL_MONITORS_OFF_TEXT = "Все мониторы выключены"
@@ -15,7 +23,7 @@ BATTERY_STATUS_LABELS: dict[str, str] = {
 }
 
 
-def format_error(detail: str, prefix: str = "Ошибка") -> str:
+def format_error(detail: str, prefix: str = DEFAULT_ERROR_PREFIX) -> str:
     return f"{prefix}: {detail}"
 
 

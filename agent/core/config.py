@@ -20,12 +20,24 @@ class AgentSettings(BaseSettings):
     win_host: str = ""
     win_mac: str = ""
     ssh_key_path: str = ""
+    win_scripts_dir: str = r"C:\pipisyaserver"
+    monitors_task_name: str = "SetMonitors"
     wol_broadcast_ip: str = "255.255.255.255"
     wol_port: int = 9
     ssh_timeout_seconds: int = 8
     ping_timeout_seconds: int = 5
     ws_send_timeout_seconds: float = 10.0
     reconnect_delay_seconds: float = 5.0
+
+    @property
+    def monitors_state_path(self) -> str:
+        base = self.win_scripts_dir.rstrip("\\")
+        return f"{base}\\monitors_state.txt"
+
+    @property
+    def monitors_queue_path(self) -> str:
+        base = self.win_scripts_dir.rstrip("\\")
+        return f"{base}\\monitors_queue.txt"
 
     @property
     def resolved_ws_url(self) -> str:
