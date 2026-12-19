@@ -2,6 +2,13 @@ from __future__ import annotations
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
+from tgbot.core.messages import (
+    MONITOR_OFF_ICON,
+    MONITOR_ON_ICON,
+    MONITORS_ALL_OFF_LABEL,
+    MONITORS_ALL_ON_LABEL,
+)
+
 
 def normalize_monitor_mask(mask: str) -> str:
     cleaned = mask.strip()
@@ -26,7 +33,7 @@ def build_monitors_keyboard(mask: str) -> InlineKeyboardMarkup:
         is_on = normalized[idx - 1] == "1"
         next_state = "0" if is_on else "1"
         next_mask = apply_mask_change(normalized, str(idx), next_state)
-        icon = "✅" if is_on else "⬜"
+        icon = MONITOR_ON_ICON if is_on else MONITOR_OFF_ICON
         toggle_row.append(
             InlineKeyboardButton(
                 text=f"{idx} {icon}",
@@ -36,11 +43,11 @@ def build_monitors_keyboard(mask: str) -> InlineKeyboardMarkup:
 
     presets_row = [
         InlineKeyboardButton(
-            text="☀️ Все вкл",
+            text=MONITORS_ALL_ON_LABEL,
             callback_data="mon:all:1:111",
         ),
         InlineKeyboardButton(
-            text="🌑 Все выкл",
+            text=MONITORS_ALL_OFF_LABEL,
             callback_data="mon:all:0:000",
         ),
     ]

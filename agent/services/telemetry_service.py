@@ -2,14 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from agent.core.messages import (
+    BATTERY_STATUS_LABELS,
+    NOT_AVAILABLE_TEXT,
+    format_phone_status,
+)
 from agent.schemas.telemetry import PhoneTelemetry
-
-_BATTERY_STATUS_LABELS: dict[str, str] = {
-    "Charging": "⚡ Заряжается",
-    "Discharging": "🔋 Разряжается",
-    "Not charging": "⏸ Не заряжается",
-    "Full": "✅ Заряжен",
-}
 
 
 class TelemetryService:
@@ -37,8 +35,8 @@ class TelemetryService:
         return None
 
     def collect(self) -> PhoneTelemetry:
-        cap = "н/д"
-        status_raw = "н/д"
+        cap = NOT_AVAILABLE_TEXT
+        status_raw = NOT_AVAILABLE_TEXT
 
         bat_path = self._resolve_battery_path()
         if bat_path is not None and bat_path.exists():
@@ -50,9 +48,9 @@ class TelemetryService:
             if status_file.exists():
                 status_raw = status_file.read_text(encoding="utf-8").strip()
 
-        status_ru = _BATTERY_STATUS_LABELS.get(status_raw, status_raw)
+        status_ru = BATTERY_STATUS_LABELS.get(status_raw, status_raw)
 
-        uptime_str = "н/д"
+        uptime_str = NOT_AVAILABLE_TEXT
         try:
             first_line = self._uptime_path.read_text(encoding="utf-8").splitlines()[0]
             total_sec = int(float(first_line.split()[0]))
@@ -60,7 +58,7 @@ class TelemetryService:
         except Exception:
             pass
 
-        ram_str = "н/д"
+        ram_str = NOT_AVAILABLE_TEXT
         try:
             mem: dict[str, int] = {}
             for line in self._meminfo_path.read_text(encoding="utf-8").splitlines():
@@ -81,11 +79,4 @@ class TelemetryService:
         )
 
     def format_status(self) -> str:
-        telemetry = self.collect()
-        return (
-            "📱 *Сервер (serverpipisya)*\n\n"
-            f"🔋 Заряд: *{telemetry.battery_capacity}%*\n"
-            f"🔌 Статус: {telemetry.battery_status}\n"
-            f"⏱ Аптайм: {telemetry.uptime}\n"
-            f"🧠 Память: {telemetry.ram}"
-        )
+        return format_phone_status(self.collect())
