@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import sys
 import time
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request, Response, status
@@ -32,7 +32,7 @@ logger = logging.getLogger("serverpipisya_api")
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info("PC Remote Hub API started")
     yield
     logger.info("PC Remote Hub API stopped")
@@ -101,24 +101,9 @@ async def http_exception_handler(
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_exception_handler(
-    request: Request, exc: RequestValidationError
-) -> JSONResponse:
-    errors = [
-        f"[{' -> '.join(str(x) for x in e['loc'])}]: {e['msg']}" for e in exc.errors()
-    ]
-    return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        content=ResponseError(
-            message="Ошибка валидации входных данных",
-            details=errors,
-        ).model_dump(),
-    )
-
-
 @app.exception_handler(ValidationError)
-async def pydantic_validation_exception_handler(
-    request: Request, exc: ValidationError
+async def validation_exception_handler(
+    request: Request, exc: RequestValidationError | ValidationError
 ) -> JSONResponse:
     errors = [
         f"[{' -> '.join(str(x) for x in e['loc'])}]: {e['msg']}" for e in exc.errors()
